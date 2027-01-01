@@ -145,7 +145,11 @@ export function PostScreen({ id }: { id: string }) {
     void api.uncomment(c.id).catch(announce.oops)
   }
   const many = comments?.length ?? 0
-  useEffect(() => void end.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), [many])
+  useEffect(() => {
+    // Only the list itself: scrollIntoView would drag the whole screen along.
+    const list = end.current?.closest('[data-talk]')
+    list?.scrollTo({ top: list.scrollHeight, behavior: 'smooth' })
+  }, [many])
 
   const box = useMemo(() => {
     if (!post || !size.width) return { width: 0, height: 0 }
@@ -183,7 +187,7 @@ export function PostScreen({ id }: { id: string }) {
   )
   const reply = canSee ? (
     <form className="flex items-center gap-2.5" onSubmit={(e) => (e.preventDefault(), text.trim() && !say.isPending && say.mutate())}>
-      <GlassInput size="lg" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder={`Say something to ${post!.author.id === me!.id ? 'everyone' : post!.author.name.split(' ')[0]}`} aria-label="Comment" clearable={false} className="w-full min-w-0 flex-1" />
+      <GlassInput size="lg" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder={`Say something to ${post!.author.id === me!.id ? 'everyone' : post!.author.name.split(' ')[0]}`} aria-label="Comment" clearable={false} className="w-full min-w-0 flex-1" inputClassName="text-[#0c0c0e] placeholder:text-[#0c0c0e] placeholder:opacity-55" />
       <GlassButton type="submit" size="lg" material="tinted" className="w-12 bg-day-ink !px-0 text-day" aria-label="Send" icon={<ArrowUp strokeWidth={3.4} />} disabled={!text.trim()} />
     </form>
   ) : !me ? (
@@ -232,7 +236,7 @@ export function PostScreen({ id }: { id: string }) {
                 <p className="say pt-4 text-[17px] opacity-75">{post.author.id === me?.id ? 'You sealed this. Even you have to wait.' : `Whatever ${post.author.name} put in here, nobody can peek before then.`}</p>
               </div>
             )}
-            <div className={cn(wide && 'no-bar mt-6 min-h-0 flex-1 overflow-y-auto pb-4')}>{talk}</div>
+            <div {...(wide ? { 'data-talk': '' } : {})} className={cn(wide && 'no-bar mt-6 min-h-0 flex-1 overflow-y-auto pb-4')}>{talk}</div>
             {wide && reply}
           </motion.aside>
         </div>

@@ -50,6 +50,7 @@
   color-scheme: dark;
 }
 @theme inline {
+  --font-lcd: var(--analog-font-lcd);
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-soft: var(--soft);
@@ -89,7 +90,7 @@
   font-weight: 1000;
   font-stretch: 140%;
   letter-spacing: -0.045em;
-  line-height: 0.86;
+  line-height: 0.92;
 }
 @utility loud {
   font-weight: 900;

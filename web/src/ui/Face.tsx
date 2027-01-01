@@ -97,8 +97,8 @@ function Eyes({ kind, mood }: { kind: FaceSpec['eyes']; mood?: Mood }) {
     case 'lashes':
       return pair((x, s) => (
         <g key={x}>
-          <ellipse {...ink} cx={x} cy={46} rx={6} ry={8} />
-          <path {...line} strokeWidth={4} d={`M${x - 6 * s} 38q${7 * s} -7 ${13 * s} -1l${4 * s} -4`} />
+          <ellipse {...ink} cx={x} cy={47} rx={5.6} ry={7} />
+          <path {...line} strokeWidth={4} d={`M${x - 9 * s} 42q${8 * s} -9 ${17 * s} -1m${-2 * s} -2l${6 * s} -5m${-13 * s} 1l${3 * s} -6`} />
         </g>
       ))
     case 'cyclops':

@@ -5,15 +5,21 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { dateNumber, toneOf } from '@shared/days'
 import { GlassButton } from '@/components/liquid-glass'
 import { GlassTabBar } from '@/components/liquid-glass/glass-tab-bar'
+import { cn } from '@/lib/cn'
 import { useWide } from '@/lib/hooks'
 import { setSounds } from '@/lib/sound'
+import { useDark } from '@/lib/theme'
 import { DayScreen } from '@/screens/day/DayScreen'
 import { StickerTray } from '@/screens/day/StickerTray'
+import { Composer } from '@/screens/compose/Composer'
 import { PostScreen } from '@/screens/post/PostScreen'
+import { ActivityPanel } from '@/screens/you/ActivityPanel'
+import { FindScreen } from '@/screens/you/FindScreen'
 import { Face } from '@/ui/Face'
 import { ChatIcon, DayIcon, MapIcon } from '@/ui/icons'
 import { StickerArt } from '@/ui/StickerArt'
 import { Wordmark } from '@/ui/Wordmark'
+import { Boops } from './Boops'
 import { connect, disconnect } from './live'
 import { useApp, useToday } from './store'
 import { useMe } from './useMe'
@@ -46,17 +52,25 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname })
   const day = useApp((s) => s.day)
   const today = useToday((t) => t.today)
+  const composing = useApp((s) => s.composing)
+  const scrolled = useApp((s) => s.scrolled)
   const lastSticker = useApp((s) => s.lastSticker)
   const [tray, setTray] = useState(false)
   useDayInk(day)
   useEffect(() => (connect(me.id), () => disconnect()), [me.id])
   useEffect(() => setSounds(me.settings.sounds), [me.settings.sounds])
+  const dark = useDark(me.settings.theme)
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    document.documentElement.dataset.motion = me.settings.motion
+    return () => void (delete document.documentElement.dataset.theme)
+  }, [dark, me.settings.motion])
 
-  const onDay = path === '/' || path.startsWith('/d/') || path.startsWith('/p/')
+  const onDay = path === '/' || path.startsWith('/d/') || path.startsWith('/p/') || path === '/find' || path === '/activity'
   const reading = path.startsWith('/p/')
-  const place = onDay ? 'day' : path.startsWith('/map') ? 'map' : path.startsWith('/chats') ? 'chats' : path.startsWith('/u/') || path.startsWith('/settings') ? 'you' : 'day'
+  const place = onDay ? 'day' : path.startsWith('/map') ? 'map' : path.startsWith('/chats') ? 'chats' : path.startsWith('/u/') || path.startsWith('/settings') || path === '/credits' || path === '/admin' ? 'you' : 'day'
   // In a conversation on a phone the keyboard needs the room.
-  const bare = reading || (!wide && /^\/chats\/./.test(path))
+  const bare = reading || path === '/find' || (!wide && /^\/chats\/./.test(path))
   useEffect(() => setTray(false), [path])
 
   const tab = (value: string) => {
@@ -76,7 +90,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
       {!bare && (onDay || place === 'map') && (
         <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 pt-5 min-[900px]:px-8 min-[900px]:pt-6" style={{ color: onDay ? 'var(--day-ink)' : 'var(--ink)' }}>
-          <button type="button" aria-label="2027, today" onClick={() => tab('day')} className="pointer-events-auto transition-transform active:scale-95">
+          <button type="button" aria-label="2027, today" onClick={() => tab('day')} className={cn('pointer-events-auto transition duration-300 active:scale-95', onDay && !wide && scrolled && 'pointer-events-none -translate-y-16 opacity-0')}>
             <Wordmark size={wide ? 42 : 34} />
           </button>
           <div className="pointer-events-auto flex gap-2.5">
@@ -117,7 +131,11 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </nav>
       )}
+      <AnimatePresence>{path === '/find' && <FindScreen key="find" />}</AnimatePresence>
+      <AnimatePresence>{path === '/activity' && <ActivityPanel key="activity" />}</AnimatePresence>
+      <AnimatePresence>{composing && <Composer key="compose" />}</AnimatePresence>
       <AnimatePresence>{tray && onDay && <StickerTray key="tray" className="bottom-[112px]" onClose={() => setTray(false)} />}</AnimatePresence>
+      <Boops />
     </div>
   )
 }

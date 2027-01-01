@@ -17,12 +17,11 @@ export function Capsule({ post, height }: { post: Post; height: number }) {
       <div className="absolute inset-0 overflow-hidden rounded-full" style={{ background: '#fff' }}>
         <div className="absolute inset-x-0 top-0 h-1/2" style={{ background: tone.bg }} />
         <div className="absolute inset-x-0 top-1/2 h-[3px] bg-black/15" />
-        <div className="absolute top-[9%] left-[13%] h-[30%] w-[9%] rounded-full bg-white/45" />
-        <div className="absolute top-[56%] left-[13%] h-[22%] w-[9%] rounded-full bg-black/5" />
       </div>
       <div className="absolute inset-x-0 top-[11%] flex justify-center">
         <Face face={post.author.face} photo={post.author.photo} size={width * 0.8} mood="sleep" />
       </div>
+      <div className="absolute top-[10%] left-[12%] h-[17%] w-[8%] rounded-full bg-white/50" />
       <div className="analog absolute inset-x-0 top-[59%] flex justify-center">
         <LCDDisplay value={countdown(post.opensAt!)} label="Opens in" size="sm" />
       </div>

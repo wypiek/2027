@@ -17,6 +17,8 @@ type State = {
   here: Record<string, string[]>
   boops: Boop[]
   composing: boolean
+  /** On a phone, whether the day's posts have been scrolled up under the top bar. */
+  scrolled: boolean
   turnTo: (day: Day) => void
   set: (part: Partial<State>) => void
 }
@@ -30,6 +32,7 @@ export const useApp = create<State>()((set) => ({
   here: {},
   boops: [],
   composing: false,
+  scrolled: false,
   turnTo: (day) => set((s) => (s.day === day ? s : { day, way: day > s.day ? 1 : -1 })),
   set: (part) => set(part),
 }))

@@ -237,7 +237,7 @@ export function DayScreen() {
 
       {wide ? (
         <div className="absolute inset-0">
-          <div className="pointer-events-none absolute bottom-7 left-8">{label}<p className="say pt-2 text-[16px] text-day-ink opacity-70">{tally}</p></div>
+          <div className={cn('pointer-events-none absolute bottom-7 left-8 transition-opacity duration-300', reading && 'opacity-0')}>{label}<p className="say pt-2 text-[16px] text-day-ink opacity-70">{tally}</p></div>
           <AnimatePresence custom={way}>
             {resting && data && (
               <motion.div
@@ -300,7 +300,7 @@ export function DayScreen() {
               </motion.div>
             )}
           </AnimatePresence>
-          <div className="absolute right-10 bottom-9 flex flex-col items-center gap-9 text-day-ink">
+          <div className={cn('absolute right-10 bottom-9 flex flex-col items-center gap-9 text-day-ink transition duration-300', reading && 'translate-y-24 opacity-0')} inert={reading}>
             <AnimatePresence>
               {ahead !== 0 && (
                 <motion.div initial={{ scale: 0.4, opacity: 0, y: 30 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.4, opacity: 0, y: 30 }} transition={{ type: 'spring', stiffness: 420, damping: 26 }}>
@@ -310,13 +310,13 @@ export function DayScreen() {
             </AnimatePresence>
             <DayDial day={day} today={today} onTurn={turnTo} size={dial} />
           </div>
-          <div className="absolute top-6 left-1/2 -translate-x-1/2">
+          <div className={cn('absolute top-6 left-1/2 -translate-x-1/2 transition duration-300', reading && '-translate-y-20 opacity-0')} inert={reading}>
             <GlassTabs options={SCOPES} value={scope} onValueChange={(v: Scope) => set({ scope: v })} aria-label="Whose day" />
           </div>
         </div>
       ) : (
         <>
-          <div className="no-bar absolute inset-0 overflow-y-auto overscroll-contain">
+          <div className="no-bar absolute inset-0 overflow-y-auto overscroll-contain" onScroll={(e) => { const s = e.currentTarget.scrollTop > 40; if (s !== useApp.getState().scrolled) set({ scrolled: s }) }}>
             <div className="relative flex min-h-full flex-col overflow-x-clip px-4 pb-44">
               <div className="absolute top-[92px] right-[-104px] text-day-ink"><DayDial day={day} today={today} onTurn={turnTo} size={196} /></div>
               <div className="flex items-end justify-between gap-4 pt-[calc(64vw*.74+118px)] pb-6">
