@@ -50,8 +50,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const go = useNavigate()
   const wide = useWide()
   const path = useRouterState({ select: (s) => s.location.pathname })
-  // Glass remembers what it stood on. Over the map it starts afresh.
-  const onMap = path === '/map'
+  // Glass keeps the colour it was born on, so the buttons start afresh once the map has really arrived.
+  const onMap = useRouterState({ select: (s) => s.resolvedLocation?.pathname === '/map' })
   const day = useApp((s) => s.day)
   const today = useToday((t) => t.today)
   const composing = useApp((s) => s.composing)

@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowUp, Ellipsis, Flag, Globe, Link2, Lock, Trash2, X } from 'lucide-react'
-import { AnimatePresence, animate, motion, useMotionValue, usePresence } from 'motion/react'
+import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, usePresence, useReducedMotionConfig } from 'motion/react'
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { toneOf } from '@shared/days'
 import type { Comment, Post } from '@shared/types'
@@ -35,6 +35,7 @@ function Flyer({ post, children, width, height }: { post: Post; children: ReactN
   const scale = useMotionValue(1)
   const opacity = useMotionValue(1)
   const landed = useRef(false)
+  const calm = useReducedMotionConfig()
   useLayoutEffect(() => {
     if (landed.current || !width || !box.current) return
     landed.current = true
@@ -54,13 +55,20 @@ function Flyer({ post, children, width, height }: { post: Post; children: ReactN
     const home = opened.home(post.id)
     const here = box.current!.getBoundingClientRect()
     const done = () => (opened.done(), leave())
+    // Whatever becomes of the flight, the post is out of the way when it should have landed.
+    const late = setTimeout(done, calm ? 160 : 900)
+    if (calm) {
+      animate(opacity, 0, { duration: 0.14 })
+      return () => clearTimeout(late)
+    }
     if (!home || home.right < -40 || home.left > innerWidth + 40) {
       void Promise.all([animate(y, 80, { duration: 0.18 }), animate(opacity, 0, { duration: 0.18 })]).then(done)
-      return
+      return () => clearTimeout(late)
     }
     const s = scale.get()
     void Promise.all([animate(x, x.get() + home.left - here.left, fly), animate(y, y.get() + home.top - here.top, fly), animate(scale, (home.width / here.width) * s, fly)]).then(done)
-  }, [present, leave, post.id, x, y, scale, opacity])
+    return () => clearTimeout(late)
+  }, [present, leave, calm, post.id, x, y, scale, opacity])
   return (
     <motion.div ref={box} className="relative z-20 shrink-0 origin-top-left" style={{ x, y, scale, opacity, width, height }}>
       {children}
@@ -93,7 +101,7 @@ export function PostScreen({ id }: { id: string }) {
   const me = useMaybeMe()
   const go = useNavigate()
   const wide = useWide()
-  const [present] = usePresence()
+  const present = useIsPresent()
   const stage = useRef<HTMLDivElement>(null)
   const size = useSize(stage)
   const [text, setText] = useState('')
@@ -116,7 +124,7 @@ export function PostScreen({ id }: { id: string }) {
 
   const close = () => go({ to: '/' })
   useEffect(() => {
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('[role=menu], [role=alertdialog], [role=dialog]') && close()
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && present && [...document.querySelectorAll('[role=menu], [role=alertdialog], [role=dialog]')].every((d) => d === stage.current) && close()
     addEventListener('keydown', key)
     return () => removeEventListener('keydown', key)
   })
@@ -253,7 +261,7 @@ export function PostScreen({ id }: { id: string }) {
           {reply}
         </div>
       )}
-      <div className="absolute inset-x-0 top-0 z-40 flex justify-between gap-2.5 px-4 pt-5 min-[900px]:px-8 min-[900px]:pt-6">
+      <div className={cn('absolute inset-x-0 top-0 z-40 flex justify-between gap-2.5 px-4 pt-5 transition-opacity duration-150 min-[900px]:px-8 min-[900px]:pt-6', !present && 'opacity-0')}>
         <GlassButton size="md" className="w-10 !px-0" aria-label="Close" icon={<X strokeWidth={3.2} />} onClick={close} />
         <div className="flex gap-2.5">
           {!wide && canSee && <GlassButton size="md" onClick={() => setSheet((s) => !s)} aria-expanded={sheet}>Stickers</GlassButton>}

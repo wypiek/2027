@@ -149,10 +149,12 @@ export function MapScreen() {
     })
     m.touchZoomRotate.disableRotation()
     m.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-left')
+    // On a phone the credit folds itself up after a moment. The little “i” keeps it a tap away.
+    const fold = innerWidth < 900 ? setTimeout(() => box.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'), 5000) : 0
     setMap(m)
     if (import.meta.env.DEV) Object.assign(window, { map2027: m })
     m.on('click', () => setPicked(null))
-    return () => (setMap(null), m.remove())
+    return () => (clearTimeout(fold), setMap(null), m.remove())
   }, [dark])
   // Starts with everybody near you in view.
   const framed = useRef(false)
