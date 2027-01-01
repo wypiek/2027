@@ -33,10 +33,12 @@ function InHand() {
 /** The sheet of stickers, without its backing. `onTap` is what a press without a drag does. */
 export function StickerSheet({ onTap, size = 58, className }: { onTap?: (id: StickerId) => void; size?: number; className?: string }) {
   const start = useRef<{ id: StickerId; x: number; y: number; moved: boolean } | null>(null)
+  const dragged = useRef(false)
   const inHand = useHeld((h) => h?.sticker)
   const down = (id: StickerId) => (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return
     start.current = { id, x: e.clientX, y: e.clientY, moved: false }
+    dragged.current = false
     e.currentTarget.setPointerCapture(e.pointerId)
   }
   const move = (e: ReactPointerEvent) => {
@@ -44,7 +46,7 @@ export function StickerSheet({ onTap, size = 58, className }: { onTap?: (id: Sti
     if (!s) return
     if (!s.moved && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 7) return
     if (!s.moved) sound.pop()
-    s.moved = true
+    s.moved = dragged.current = true
     hold({ sticker: s.id, x: e.clientX, y: e.clientY, over: postAt(e.clientX, e.clientY)?.id ?? null })
   }
   const up = (e: ReactPointerEvent<HTMLButtonElement>) => {
@@ -76,7 +78,8 @@ export function StickerSheet({ onTap, size = 58, className }: { onTap?: (id: Sti
             onPointerUp={up}
             onPointerCancel={up}
             onDragStart={(e) => e.preventDefault()}
-            onClick={() => !inHand && onTap?.(id)}
+            // A drag ends in a click as well. One without a pointer (`detail` is 0) is the keyboard.
+            onClick={(e) => (e.detail === 0 || !dragged.current) && onTap?.(id)}
           >
             <StickerArt id={id} size={size} />
           </button>
