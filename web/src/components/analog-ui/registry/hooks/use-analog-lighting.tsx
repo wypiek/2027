@@ -645,7 +645,7 @@ function resolveLightingConstraint(
   if (!value) return fallback;
 
   return {
-    anchor: Number.isFinite(value.anchor) ? value.anchor : (fallback?.anchor ?? 180),
+    anchor: Number.isFinite(value.anchor) ? value.anchor! : (fallback?.anchor ?? 180),
     arc: Number.isFinite(value.arc)
       ? Math.min(360, Math.max(0, value.arc!))
       : (fallback?.arc ?? 180),

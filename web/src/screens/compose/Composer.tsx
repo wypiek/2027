@@ -187,20 +187,20 @@ export function Composer() {
         )}
         <div className="flex w-full flex-wrap items-center justify-center gap-2.5">
           <GlassButton size="lg" className={chip} icon={audience === 'friends' ? <Users strokeWidth={2.8} /> : <Globe strokeWidth={2.8} />} iconPosition="start" onClick={() => setAudience((a) => (a === 'friends' ? 'everyone' : 'friends'))} aria-label={`Who can see it: ${audience}`}>{audience === 'friends' ? 'Friends' : 'Everyone'}</GlassButton>
-          <GlassPopover from="bottom">
+          <GlassPopover>
             <GlassPopoverTrigger className={chip}><MapPin size={18} strokeWidth={2.8} />{place.trim() || 'Place'}</GlassPopoverTrigger>
-            <GlassPopoverContent className="w-[min(92vw,340px)]">
+            <GlassPopoverContent over="edge" side="top" className="w-[min(92vw,340px)]">
               <GlassPopoverTitle>Where was this?</GlassPopoverTitle>
               <div className="flex flex-col gap-2.5 py-3">
-                <GlassInput value={place} onChange={(e) => setPlace(e.target.value)} maxLength={40} placeholder="the good bakery" aria-label="Place" className="w-full" />
+                <GlassInput value={place} onValueChange={(v) => setPlace(v)} maxLength={40} placeholder="the good bakery" aria-label="Place" className="w-full" />
                 <button type="button" aria-pressed={Boolean(pin)} className={cn('say rounded-full px-4 py-2.5 text-[15px] transition-colors', pin ? 'bg-ink text-paper' : 'bg-ink/8')} onClick={() => (pin ? setPin(null) : navigator.geolocation?.getCurrentPosition((p) => setPin({ lat: p.coords.latitude, lng: p.coords.longitude }), () => announce.done('We couldn’t find you', 'Location is off for 2027 in this browser.')))}>{pin ? 'Pinned to the map' : 'Pin it to the map here'}</button>
               </div>
               <GlassPopoverClose variant="solid">Done</GlassPopoverClose>
             </GlassPopoverContent>
           </GlassPopover>
-          <GlassPopover from="bottom">
+          <GlassPopover>
             <GlassPopoverTrigger className={chip}><CalendarClock size={18} strokeWidth={2.8} />{opens ? `Opens ${dayName(opens.slice(0, 10), today).replace('Tomorrow', 'tomorrow').replace('Today', 'today')}` : 'Now'}</GlassPopoverTrigger>
-            <GlassPopoverContent className="w-auto">
+            <GlassPopoverContent over="edge" side="top" className="w-auto">
               <GlassPopoverTitle>When does it open?</GlassPopoverTitle>
               <div className="py-2"><GlassDateReel value={opens ?? `${addDays(today, 1)}T09:00`} onValueChange={(v) => v && setOpens(v.slice(0, 16))} min={`${today}T00:00`} max={`${addDays(today, 365 * 5)}T23:55`} minuteStep={5} aria-label="Opens at" /></div>
               <div className="flex gap-2.5">

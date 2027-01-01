@@ -187,7 +187,7 @@ export function PostScreen({ id }: { id: string }) {
   )
   const reply = canSee ? (
     <form className="flex items-center gap-2.5" onSubmit={(e) => (e.preventDefault(), text.trim() && !say.isPending && say.mutate())}>
-      <GlassInput size="lg" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder={`Say something to ${post!.author.id === me!.id ? 'everyone' : post!.author.name.split(' ')[0]}`} aria-label="Comment" clearable={false} className="w-full min-w-0 flex-1" inputClassName="text-[#0c0c0e] placeholder:text-[#0c0c0e] placeholder:opacity-55" />
+      <GlassInput size="lg" value={text} onValueChange={(v) => setText(v)} maxLength={500} placeholder={`Say something to ${post!.author.id === me!.id ? 'everyone' : post!.author.name.split(' ')[0]}`} aria-label="Comment" clearable={false} className="w-full min-w-0 flex-1" inputClassName="text-[#0c0c0e] placeholder:text-[#0c0c0e] placeholder:opacity-55" />
       <GlassButton type="submit" size="lg" material="tinted" className="w-12 bg-day-ink !px-0 text-day" aria-label="Send" icon={<ArrowUp strokeWidth={3.4} />} disabled={!text.trim()} />
     </form>
   ) : !me ? (

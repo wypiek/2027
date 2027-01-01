@@ -60,8 +60,8 @@ function Peek({ post, room }: { post: Post; room: number }) {
     <button
       type="button"
       onClick={() => go({ to: '/u/$username', params: { username: post.author.username } })}
-      className="group/peek relative flex w-full items-end gap-2.5 pl-6 text-left text-day-ink"
-      style={{ height: HEAD }}
+      className="group/peek relative flex w-full items-end gap-2.5 text-left text-day-ink"
+      style={{ height: HEAD, paddingLeft: room < 250 ? 10 : 24 }}
       aria-label={`${post.author.name}’s profile`}
     >
       <span className="h-full w-[64px] shrink-0">
@@ -69,8 +69,8 @@ function Peek({ post, room }: { post: Post; room: number }) {
           <Face face={post.author.face} photo={post.author.photo} size={64} looks on={toneOf(post.day).name} />
         </span>
       </span>
-      <span className="say min-w-0 truncate pb-2 text-[17px]" style={{ maxWidth: room - 120 }}>
-        {post.author.name}
+      <span className="say min-w-0 truncate pb-2 text-[17px]" style={{ maxWidth: room - 88 }}>
+        {room < 250 ? post.author.name.split(' ')[0] : post.author.name}
         <span className="ml-2 opacity-60">{ago(post.createdAt)}</span>
       </span>
     </button>

@@ -1,0 +1,22 @@
+{
+  "name": "2027",
+  "short_name": "2027",
+  "description": "A year you fill with your friends, one day at a time.",
+  "id": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2454ff",
+  "theme_color": "#2454ff",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "New post", "url": "/?new" },
+    { "name": "Chats", "url": "/chats" },
+    { "name": "Map", "url": "/map" }
+  ]
+}

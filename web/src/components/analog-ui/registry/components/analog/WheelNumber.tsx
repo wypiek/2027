@@ -129,7 +129,7 @@ export const WheelNumber = React.forwardRef<HTMLDivElement, WheelNumberProps>(
             if (value === undefined) setInternalValue(newVal);
             onValueChange?.(
               newVal,
-              createChangeEventDetails('wheel', e, scrubAreaRef.current, { direction }),
+              createChangeEventDetails('wheel', e, scrubAreaRef.current ?? undefined, { direction }),
             );
           }
         },

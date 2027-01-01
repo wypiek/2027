@@ -59,6 +59,12 @@ export function Shell({ children }: { children: ReactNode }) {
   useDayInk(day)
   useEffect(() => (connect(me.id), () => disconnect()), [me.id])
   useEffect(() => setSounds(me.settings.sounds), [me.settings.sounds])
+  // The home screen's “New post”.
+  useEffect(() => {
+    if (!new URLSearchParams(location.search).has('new')) return
+    useApp.getState().set({ composing: true })
+    void go({ to: '/', replace: true })
+  }, [])
   const dark = useDark(me.settings.theme)
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'

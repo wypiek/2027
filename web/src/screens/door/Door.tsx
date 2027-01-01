@@ -10,7 +10,8 @@ import { useToday } from '@/app/store'
 import { useDayInk } from '@/app/Shell'
 import { GlassActionButton, GlassButton } from '@/components/liquid-glass'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
-import { api, keys, queries, Refused } from '@/lib/api'
+import { switchTo } from '@/app/useMe'
+import { api, Refused } from '@/lib/api'
 import { useWide } from '@/lib/hooks'
 import { sound } from '@/lib/sound'
 import { Face } from '@/ui/Face'
@@ -19,8 +20,7 @@ import { Wordmark } from '@/ui/Wordmark'
 
 const enter = (me: Me) => {
   sound.seal()
-  queries.clear()
-  queries.setQueryData(keys.me, me)
+  switchTo(me)
 }
 const field = { size: 'lg' as const, clearable: false, className: 'w-full', inputClassName: 'text-[#0c0c0e] placeholder:text-[#0c0c0e] placeholder:opacity-50 text-[18px]' }
 
@@ -78,8 +78,8 @@ export function Join() {
               <Face face={face} size={150} looks />
               <h1 className="shout text-center text-[clamp(40px,5vw,72px)]">And you’re called?</h1>
               <div className="flex w-full flex-col gap-3">
-                <GlassInput {...field} autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Your name" aria-label="Your name" autoComplete="name" />
-                <GlassInput {...field} value={handle} onChange={(e) => (setEdited(true), setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '')))} maxLength={20} start="@" placeholder="username" aria-label="Username" autoCapitalize="none" autoComplete="username" />
+                <GlassInput {...field} autoFocus value={name} onValueChange={(v) => setName(v)} maxLength={40} placeholder="Your name" aria-label="Your name" autoComplete="name" />
+                <GlassInput {...field} value={handle} onValueChange={(v) => (setEdited(true), setUsername(v.toLowerCase().replace(/[^a-z0-9_]/g, '')))} maxLength={20} start="@" placeholder="username" aria-label="Username" autoCapitalize="none" autoComplete="username" />
                 <p className="say h-6 text-center text-[15px]" role="status">{handle && !shaped ? 'Two letters or more' : taken?.taken ? `@${handle} is somebody else` : named ? `@${handle} is yours` : ''}</p>
               </div>
               <GlassButton type="submit" size="xl" material="tinted" className="bg-[#0c0c0e] text-white" disabled={!named} icon={<ArrowRight strokeWidth={3.2} />} iconPosition="end">Next</GlassButton>
@@ -91,8 +91,8 @@ export function Join() {
               <h1 className="shout text-center text-[clamp(40px,5vw,72px)]">{password ? 'Not looking' : 'Pick a password'}</h1>
               <div className="flex w-full flex-col gap-3">
                 <input type="text" name="username" autoComplete="username" value={handle} readOnly hidden />
-                <GlassInput {...field} autoFocus type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="8 characters or more" aria-label="Password" autoComplete="new-password" />
-                {options?.invite && <GlassInput {...field} value={invite} onChange={(e) => setInvite(e.target.value)} placeholder="Invite code" aria-label="Invite code" />}
+                <GlassInput {...field} autoFocus type="password" value={password} onValueChange={(v) => setPassword(v)} placeholder="8 characters or more" aria-label="Password" autoComplete="new-password" />
+                {options?.invite && <GlassInput {...field} value={invite} onValueChange={(v) => setInvite(v)} placeholder="Invite code" aria-label="Invite code" />}
               </div>
               <GlassActionButton type="submit" size="lg" material="tinted" className="bg-[#0c0c0e] text-white" disabled={password.length < 8 || (options?.invite && !invite.trim())} pendingLabel="Setting up your year" successLabel="You’re in" onAction={join} onActionError={announce.oops}>Start 2027</GlassActionButton>
             </motion.form>
@@ -123,8 +123,8 @@ export function Login() {
           <motion.div key={wrong} animate={wrong ? { x: [0, -16, 14, -9, 5, 0] } : {}} transition={{ duration: 0.45 }}><Face face={face} size={150} looks={!password} mood={wrong ? 'sad' : password ? 'sleep' : undefined} /></motion.div>
           <h1 className="shout text-center text-[clamp(44px,5.4vw,80px)]">{wrong ? 'Hm, no' : 'Oh, hi again'}</h1>
           <div className="flex w-full flex-col gap-3">
-            <GlassInput {...field} autoFocus value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Username" aria-label="Username" autoCapitalize="none" autoComplete="username" />
-            <GlassInput {...field} type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" aria-label="Password" autoComplete="current-password" />
+            <GlassInput {...field} autoFocus value={username} onValueChange={(v) => setUsername(v)} placeholder="Username" aria-label="Username" autoCapitalize="none" autoComplete="username" />
+            <GlassInput {...field} type="password" value={password} onValueChange={(v) => setPassword(v)} placeholder="Password" aria-label="Password" autoComplete="current-password" />
             <p role="alert" className="say min-h-6 text-center text-[15px]">{wrong}</p>
           </div>
           <GlassActionButton type="submit" size="lg" material="tinted" className="bg-day-ink text-day" disabled={!username || !password} successLabel="Come in" onAction={login} onActionError={(e) => setWrong(e instanceof Refused ? e.message : 'Something broke. Try again.')}>Log in</GlassActionButton>

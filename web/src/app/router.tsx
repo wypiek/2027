@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react'
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Outlet, useParams, useRouterState } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { isDay } from '@shared/days'
@@ -27,7 +28,12 @@ function SignedOut() {
 function Root() {
   const me = useMaybeMe()
   if (me === undefined) return null
-  return <>{me ? <Shell><Outlet /></Shell> : <SignedOut />}<Toasts /></>
+  return (
+    <MotionConfig reducedMotion={me?.settings.motion === 'calm' ? 'always' : 'user'} transition={{ type: 'spring', stiffness: 420, damping: 28 }}>
+      {me ? <Shell><Outlet /></Shell> : <SignedOut />}
+      <Toasts />
+    </MotionConfig>
+  )
 }
 const root = createRootRoute({ component: Root })
 function GoToDay() {

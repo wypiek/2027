@@ -208,7 +208,7 @@ export function usePointerLighting({
       observerTarget && typeof ResizeObserver !== 'undefined'
         ? new ResizeObserver(() => updateAnchorPoint())
         : null;
-    resizeObserver?.observe(observerTarget);
+    if (observerTarget) resizeObserver?.observe(observerTarget);
 
     return () => {
       if (pendingFrame.current !== null) {

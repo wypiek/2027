@@ -5,12 +5,12 @@ import { type ReactNode, useEffect, useState } from 'react'
 import type { Settings } from '@shared/types'
 import { announce } from '@/app/announce'
 import { disconnect } from '@/app/live'
-import { setMe, useMe } from '@/app/useMe'
+import { setMe, switchTo, useMe } from '@/app/useMe'
 import { Switch } from '@/components/analog-ui/registry/components/analog/Switch'
 import { AnalogLightingProvider } from '@/components/analog-ui/registry/hooks/use-analog-lighting'
 import { GlassActionButton, GlassButton, GlassTabs } from '@/components/liquid-glass'
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
-import { api, keys, queries } from '@/lib/api'
+import { api, queries } from '@/lib/api'
 import { canPush, pushing, startPush, stopPush } from '@/lib/push'
 import { sound } from '@/lib/sound'
 import { ago } from '@/lib/time'
@@ -57,8 +57,7 @@ export function SettingsScreen() {
   }
   const out = () => {
     disconnect()
-    queries.clear()
-    queries.setQueryData(keys.me, null)
+    switchTo(null)
     void go({ to: '/' })
   }
   return (
