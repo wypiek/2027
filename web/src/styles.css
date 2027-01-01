@@ -3,7 +3,7 @@
 @import './components/analog-ui/components.css';
 @import 'maplibre-gl/dist/maplibre-gl.css' layer(base);
 
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *):not(:where([data-theme='light'], [data-theme='light'] *)));
 
 @font-face {
   font-family: 'Twenty';
@@ -34,11 +34,16 @@
   --day-bg: #2454ff;
   --day-num: #8fbaff;
   --day-ink: #ffffff;
+}
+/* A room in somebody's colour is always light inside: give it data-theme="light". */
+:root, [data-theme='light'] {
   --paper: #ffffff;
   --ink: #0c0c0e;
   --soft: #f0f0f2;
   --softer: #f7f7f8;
   --quiet: #67676f;
+  /* What black things (a cap, headphones) are made of. Lighter in the dark, or they would be gone. */
+  --pitch: #111113;
   color-scheme: light;
 }
 [data-theme='dark'] {
@@ -47,6 +52,7 @@
   --soft: #1f1f23;
   --softer: #161619;
   --quiet: #9b9ba4;
+  --pitch: #4a4c5a;
   color-scheme: dark;
 }
 @theme inline {
@@ -79,7 +85,7 @@
   }
   #root { height: 100%; }
   button:not(:disabled), [role='button'], summary { cursor: pointer; }
-  ::selection { background: var(--day-num); color: #000; }
+  ::selection { background: var(--day-num); }
   :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
   input, textarea { font: inherit; color: inherit; }
   input::placeholder, textarea::placeholder { color: inherit; opacity: 0.45; }

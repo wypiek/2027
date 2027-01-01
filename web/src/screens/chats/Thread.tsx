@@ -187,7 +187,7 @@ export function Thread({ id, chat, tone }: { id: string; chat?: Chat; tone: Tone
   const seen = lastMine && them.filter((p) => chat.reads[p.id] && chat.reads[p.id] >= lastMine.createdAt)
   const boop = () => friend && (sound.boop(), void api.boop(friend.id).then(() => queries.invalidateQueries({ queryKey: keys.messages(id) }), announce.oops))
   return (
-    <section className={cn('relative isolate flex min-w-0 flex-1 flex-col overflow-hidden bg-white', wide && 'm-3 ml-0 rounded-[2.25rem]')} style={{ color: '#0c0c0e' } as CSSProperties} aria-label={chatTitle(chat, me.id)}>
+    <section data-theme="light" className={cn('relative isolate flex min-w-0 flex-1 flex-col overflow-hidden bg-white', wide && 'm-3 ml-0 rounded-[2.25rem]')} style={{ color: '#0c0c0e' } as CSSProperties} aria-label={chatTitle(chat, me.id)}>
       <motion.div aria-hidden className="absolute inset-0 -z-10" initial={{ backgroundColor: tone.num }} animate={{ backgroundColor: tone.num }} />
       <header className="flex items-center gap-2 px-3 pt-4 pb-3 min-[900px]:gap-3.5 min-[900px]:px-6 min-[900px]:pt-5">
         {!wide && <GlassButton size="lg" className="w-12 !px-0" aria-label="Back" icon={<ArrowLeft strokeWidth={3.2} />} onClick={() => go({ to: '/chats' })} />}

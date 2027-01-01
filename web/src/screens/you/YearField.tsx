@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import { motion } from 'motion/react'
-import { type CSSProperties, useMemo, useState } from 'react'
+import { type CSSProperties, Fragment, useMemo, useState } from 'react'
 import { dateNumber, type Day, daysOfYear, month, toneOf } from '@shared/days'
 import type { Profile } from '@shared/types'
 import { useToday } from '@/app/store'
@@ -21,11 +21,13 @@ export function YearField({ year, entries, onPick }: { year: number; entries: Pr
           const entry = entries[day]
           const first = day.endsWith('-01')
           const past = day <= today
-          if (!entry && first) return <span key={day} className="loud col-span-2 flex h-[42px] items-center pl-1 text-[17px]" style={{ opacity: past ? 1 : 0.5 }}>{cap(month(day)).slice(0, 3)}</span>
+          const name = first && <span className="loud col-span-2 flex h-[42px] items-center pl-1 text-[17px]" style={{ opacity: past ? 1 : 0.5 }}>{cap(month(day)).slice(0, 3)}</span>
+          if (!entry && first) return <Fragment key={day}>{name}</Fragment>
           const tone = toneOf(day)
           return (
+            <Fragment key={day}>
+            {name}
             <motion.button
-              key={day}
               type="button"
               onMouseEnter={() => setOver(day)}
               onFocus={() => setOver(day)}
@@ -45,6 +47,7 @@ export function YearField({ year, entries, onPick }: { year: number; entries: Pr
                 <span className={cn('rounded-full transition-transform duration-200 ease-pop group-hover:scale-220', day === today ? 'size-4' : 'size-[9px]')} style={{ background: 'currentColor', opacity: day === today ? 1 : past ? 0.34 : 0.14 }} />
               )}
             </motion.button>
+            </Fragment>
           )
         })}
       </div>

@@ -49,7 +49,7 @@ function Edit({ onDone }: { onDone: () => void }) {
   }
   const box = 'w-full rounded-[1.4rem] bg-black/10 px-5 py-3.5 text-[18px] outline-none placeholder:text-current placeholder:opacity-50 focus:bg-black/15'
   return (
-    <motion.div role="dialog" aria-label="Edit profile" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.14 } }} className="no-bar fixed inset-0 isolate z-50 overflow-y-auto bg-white" style={{ color: INK }}>
+    <motion.div data-theme="light" role="dialog" aria-label="Edit profile" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.14 } }} className="no-bar fixed inset-0 isolate z-50 overflow-y-auto bg-white" style={{ color: INK }}>
       <div aria-hidden className="fixed inset-0 -z-10 transition-colors duration-500" style={{ background: tone.num }} />
       <div className="mx-auto flex min-h-full max-w-[1120px] flex-col items-center justify-center gap-10 px-5 py-24 min-[900px]:flex-row min-[900px]:gap-16">
         <FaceMaker face={face} onChange={setFace} size={wide ? 250 : 180} className="min-[900px]:flex-1" />
@@ -106,7 +106,7 @@ export function ProfileScreen() {
     void (post ? go({ to: '/p/$id', params: { id: post.id } }) : go({ to: '/d/$day', params: { day } }))
   }
   return (
-    <div className="no-bar absolute inset-0 isolate overflow-y-auto bg-white" style={{ color: INK }}>
+    <div data-theme="light" className="no-bar absolute inset-0 isolate overflow-y-auto bg-white" style={{ color: INK }}>
       <div aria-hidden className="fixed inset-0 -z-10" style={{ background: tone.num }} />
       <div className="flex min-h-full flex-col min-[900px]:flex-row">
         <div className="flex flex-col items-center px-6 pt-20 text-center min-[900px]:sticky min-[900px]:top-0 min-[900px]:h-dvh min-[900px]:w-[41%] min-[900px]:items-start min-[900px]:justify-center min-[900px]:pt-0 min-[900px]:pb-24 min-[900px]:pl-[5vw] min-[900px]:text-left">
@@ -151,7 +151,7 @@ export function ProfileScreen() {
             </div>
           )}
           <div className="flex flex-wrap items-center justify-between gap-4 pb-5">
-            <h2 className="loud text-[32px]">{count(profile.postCount, 'post')} in {year}</h2>
+            <h2 className="loud text-[32px]">{count(Object.entries(profile.year).reduce((n, [d, e]) => n + (d.startsWith(`${year}-`) ? e.posts : 0), 0), 'post')} in {year}</h2>
             {years.length > 1 && <GlassTabs options={years.map((y) => ({ value: String(y), label: String(y) }))} value={String(year)} onValueChange={(y) => setYear(+y)} aria-label="Year" />}
           </div>
           <YearField key={year} year={year} entries={profile.year} onPick={pickDay} />

@@ -50,6 +50,13 @@ export const auth = new Hono<Env>()
 
 const settings = z.object({ theme: z.enum(['auto', 'light', 'dark']), sounds: z.boolean(), motion: z.enum(['full', 'calm']), ghost: z.enum(['live', 'fuzzy', 'ghost']) }).partial()
 
+/** The server calls these addresses by itself, so they have to be the ones browsers give out, and nothing else. */
+const PUSH_SERVICES = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)$/
+const isPushService = (u: string) => {
+  const url = URL.parse(u)
+  return url?.protocol === 'https:' && !url.port && PUSH_SERVICES.test(url.hostname)
+}
+
 export const me = new Hono<Env>()
   .use(requireUser)
   .get('/', async (c) => c.json(await meView(c.get('me'))))
@@ -111,7 +118,7 @@ export const me = new Hono<Env>()
   })
   .get('/push-key', async (c) => c.json({ key: await pushKey() }))
   .post('/push', async (c) => {
-    const input = await is.read(c, z.object({ endpoint: z.url().max(1000).refine((u) => u.startsWith('https://')), keys: z.object({ p256dh: z.string().max(200), auth: z.string().max(100) }) }))
+    const input = await is.read(c, z.object({ endpoint: z.url().max(1000).refine(isPushService), keys: z.object({ p256dh: z.string().max(200), auth: z.string().max(100) }) }))
     await sql`insert into push_targets (endpoint, user_id, keys) values (${input.endpoint}, ${c.get('me')}, ${sql.json(input.keys)})
       on conflict (endpoint) do update set user_id = excluded.user_id, keys = excluded.keys`
     return c.body(null, 204)

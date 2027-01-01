@@ -9,7 +9,7 @@ import { useApp } from '@/app/store'
 import { useMe } from '@/app/useMe'
 import { GlassButton } from '@/components/liquid-glass'
 import { api, keys, type Related } from '@/lib/api'
-import { useSettled } from '@/lib/hooks'
+import { useSettled, useWide } from '@/lib/hooks'
 import { dayName } from '@/lib/time'
 import { Befriend } from '@/ui/Befriend'
 import { Face } from '@/ui/Face'
@@ -30,6 +30,7 @@ function Someone({ person, i, on }: { person: Related; i: number; on: string }) 
 export function FindScreen() {
   const me = useMe()
   const go = useNavigate()
+  const wide = useWide()
   const day = useApp((s) => s.day)
   const [q, setQ] = useState('')
   const settled = useSettled(q.trim(), 180)
@@ -52,7 +53,7 @@ export function FindScreen() {
       <div aria-hidden className="fixed inset-0 -z-10 bg-day" />
       <div className="sticky top-0 z-10 flex items-center gap-4 px-5 pt-5 pb-4 min-[900px]:px-[6vw] min-[900px]:pt-10">
         <div aria-hidden className="absolute inset-0 -z-10 bg-day" />
-        <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="who or what?" aria-label="Search people and posts" className="shout min-w-0 flex-1 bg-transparent pb-2 text-[clamp(44px,8vw,124px)] outline-none" autoCapitalize="none" spellCheck={false} />
+        <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={wide ? 'who or what?' : 'who?'} aria-label="Search people and posts" className="shout min-w-0 flex-1 bg-transparent pb-2 text-[clamp(44px,8vw,124px)] outline-none" autoCapitalize="none" spellCheck={false} />
         <GlassButton size="lg" className="w-12 !px-0" aria-label="Close" icon={<X strokeWidth={3.2} />} onClick={close} />
       </div>
       <div className="flex flex-col gap-12 px-5 pb-20 min-[900px]:px-[6vw]">

@@ -50,6 +50,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const go = useNavigate()
   const wide = useWide()
   const path = useRouterState({ select: (s) => s.location.pathname })
+  // Glass remembers what it stood on. Over the map it starts afresh.
+  const onMap = path === '/map'
   const day = useApp((s) => s.day)
   const today = useToday((t) => t.today)
   const composing = useApp((s) => s.composing)
@@ -59,6 +61,8 @@ export function Shell({ children }: { children: ReactNode }) {
   useDayInk(day)
   useEffect(() => (connect(me.id), () => disconnect()), [me.id])
   useEffect(() => setSounds(me.settings.sounds), [me.settings.sounds])
+  // Going somewhere else (the back button, a notification) puts the new post away.
+  useEffect(() => useApp.getState().set({ composing: false }), [path])
   // The home screen's “New post”.
   useEffect(() => {
     if (!new URLSearchParams(location.search).has('new')) return
@@ -100,9 +104,9 @@ export function Shell({ children }: { children: ReactNode }) {
             <Wordmark size={wide ? 42 : 34} />
           </button>
           <div className="pointer-events-auto flex gap-2.5">
-            <GlassButton size="md" className="w-10 !px-0" aria-label="Search" icon={<Search strokeWidth={2.8} />} onClick={() => go({ to: '/find' })} />
+            <GlassButton size="md" className="w-10 !px-0" key={onMap ? 'find-map' : 'find'} aria-label="Search" icon={<Search strokeWidth={2.8} />} onClick={() => go({ to: '/find' })} />
             <span className="relative">
-              <GlassButton size="md" className="w-10 !px-0" aria-label={me.unread.activity ? `Activity, ${me.unread.activity} new` : 'Activity'} icon={<Bell strokeWidth={2.8} />} onClick={() => go({ to: '/activity' })} />
+              <GlassButton key={onMap ? 'news-map' : 'news'} size="md" className="w-10 !px-0" aria-label={me.unread.activity ? `Activity, ${me.unread.activity} new` : 'Activity'} icon={<Bell strokeWidth={2.8} />} onClick={() => go({ to: '/activity' })} />
               <Count n={me.unread.activity} />
             </span>
           </div>

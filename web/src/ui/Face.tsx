@@ -189,8 +189,8 @@ function Hat({ kind }: { kind: FaceSpec['hat'] }) {
     case 'cap':
       return (
         <g>
-          <path fill="#111" d="M13 24C13 4 29 -5 49 -5s36 9 36 29Z" />
-          <path fill="#111" d="M46 15h46c12 0 20 4 20 9s-6 5 -14 4l-52 -4Z" />
+          <path fill="var(--pitch)" d="M13 24C13 4 29 -5 49 -5s36 9 36 29Z" />
+          <path fill="var(--pitch)" d="M46 15h46c12 0 20 4 20 9s-6 5 -14 4l-52 -4Z" />
           <circle cx={49} cy={-5} r={4} fill="#fff" />
         </g>
       )
@@ -213,9 +213,9 @@ function Hat({ kind }: { kind: FaceSpec['hat'] }) {
     case 'headphones':
       return (
         <g>
-          <path d="M6 48C4 14 24 -3 50 -3s46 17 44 51" fill="none" stroke="#111" strokeWidth={6.5} strokeLinecap="round" />
-          <rect x={-5} y={38} width={18} height={30} rx={8} fill="#111" />
-          <rect x={87} y={38} width={18} height={30} rx={8} fill="#111" />
+          <path d="M6 48C4 14 24 -3 50 -3s46 17 44 51" fill="none" stroke="var(--pitch)" strokeWidth={6.5} strokeLinecap="round" />
+          <rect x={-5} y={38} width={18} height={30} rx={8} fill="var(--pitch)" />
+          <rect x={87} y={38} width={18} height={30} rx={8} fill="var(--pitch)" />
         </g>
       )
     case 'halo':

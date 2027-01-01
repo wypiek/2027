@@ -8,7 +8,7 @@ import { compress } from 'hono/compress'
 import { HTTPException } from 'hono/http-exception'
 import { redis } from './bus'
 import { migrate, sql } from './db'
-import { HOST, PORT, PROD, WEB_DIR } from './env'
+import { CAPSULE_TICK, HOST, PORT, PROD, WEB_DIR } from './env'
 import { live } from './live'
 import { files, uploads } from './media'
 import { admin } from './routes/admin'
@@ -99,7 +99,7 @@ await migrate()
 const server = serve({ fetch: app.fetch, port: PORT, hostname: HOST }, (info) => console.log(`2027 is up on http://${info.address}:${info.port}`)) as Server
 await live(server)
 
-const tick = setInterval(() => void openCapsules().catch((error) => console.error('capsules:', error)), 15_000)
+const tick = setInterval(() => void openCapsules().catch((error) => console.error('capsules:', error)), CAPSULE_TICK)
 const sweep = setInterval(() => void sql`delete from sessions where expires_at < now()`.catch(() => {}), 3600_000)
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const)

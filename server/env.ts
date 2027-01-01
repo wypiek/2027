@@ -13,3 +13,5 @@ export const INVITE_CODE = env.INVITE_CODE?.trim() || null
 export const PUSH_CONTACT = env.PUSH_CONTACT?.trim() || 'https://github.com/wypiek/2027'
 export const MAX_IMAGE = 20 * 1024 * 1024
 export const MAX_AUDIO = 12 * 1024 * 1024
+/** How often sealed capsules are looked at, in ms. */
+export const CAPSULE_TICK = Number(env.CAPSULE_TICK ?? 15_000)
